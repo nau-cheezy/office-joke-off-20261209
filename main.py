@@ -6,6 +6,10 @@ stdin when entry.txt is absent, e.g. at scoring time), validates it
 (one line, 1-199 characters, not only whitespace, UTF-8), and copies
 it to the output directory (default /output) with mode 0644. On
 invalid entry, exits 1 and writes no file.
+
+Kèo rule: the entry is exactly one sentence, so surrounding whitespace
+is normalised away before the length check — the sentence itself is
+what is counted, not any stray spaces around it.
 """
 
 import os
@@ -39,7 +43,10 @@ def main() -> int:
         print(f"error: entry must be exactly one line, got {len(lines)}",
               file=sys.stderr)
         return 1
-    line = lines[0]
+    # Normalise surrounding whitespace before measuring: the kèo counts
+    # the sentence, so a stray leading/trailing space must not change
+    # the length check or leak into the output file.
+    line = lines[0].strip()
     if not (MIN_LEN <= len(line) <= MAX_LEN):
         print(f"error: entry must be 1-199 characters, got {len(line)}",
               file=sys.stderr)
